@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LocationType {
+  WAREHOUSE
+  SHOWCASE
+  SHELF
+}
+
+model Location {
+  id        String       @id @default(uuid())
+  name      String
+  type      LocationType
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  products  Product[]
+
+  @@index([type])
+  @@unique([name, type], name: "name_type")
+}
+
+model Product {
+  id           String    @id @default(uuid())
+  name         String
+  productType  String
+  animeCategory String
+  size         String?
+  isBroken     Boolean?  @default(false)
+  photoUrl     String?
+  description  String?
+  quantity     Int       @default(0)
+
+  qrCodeValue  String    @unique
+
+  locationId   String
+  location     Location  @relation(fields: [locationId], references: [id])
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([name])
+  @@index([productType])
+  @@index([animeCategory])
+  @@index([quantity])
+  @@index([locationId])
+}
